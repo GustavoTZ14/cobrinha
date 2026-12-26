@@ -1,0 +1,94 @@
+---
+import { skins } from '../scripts/skins';
+
+// Da cabeça até a cauda, em coordenadas da miniatura.
+const corpo = [[26, 7], [24, 10], [20, 10], [17, 7], [14, 4], [10, 4], [7, 7], [5, 10], [2, 9], [0, 6]];
+---
+
+<div class="skins" role="group" aria-label="Skins da cobra">
+	{skins.map(({ id, nome, cabeca, brilho, cores }, indice) => (
+		<button type="button" data-skin={id} aria-pressed={indice === 0} title={nome}
+			style={`--cor: ${cabeca}; --tom: ${cores[0]}`}>
+			<svg viewBox="0 0 40 17" aria-hidden="true" shape-rendering="crispEdges">
+				{corpo.map(([x, y], i) => (
+					<g transform={`translate(${x} ${y})`}>
+						<rect width="5" height="6" fill={cabeca} />
+						<rect width="5" height="5" fill={cores[i % cores.length]} />
+						<rect x="1" y="1" width="2" height="1" fill={brilho} />
+					</g>
+				))}
+				<path fill={cabeca} d="M27 2h7v1h2v2h1v5h-1v1h-9v-1h-2V4h2z" />
+				<path fill={cores[0]} d="M27 3h7v1h1v2h1v3H26V5h1z" />
+				<path fill={brilho} d="M28 4h3v1h-3zM28 9h8v1h-8z" />
+				<path fill="#fff" d="M31 5h3v3h-3z" />
+				<path fill="#281f29" d="M32 6h2v2h-2z" />
+				<path fill="#ca4158" d="M37 8h2v-1h1v1h-1v1h1v1h-1V9h-2z" />
+			</svg>
+			<span>{nome}</span>
+		</button>
+	))}
+</div>
+
+<style>
+	.skins {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: min(1.3cqw, 10px);
+		width: min(100%, 580px);
+		justify-self: center;
+		container-type: size;
+		padding-bottom: 3px;
+	}
+
+	button {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 4cqh;
+		padding: 0;
+		border: 1px solid #d6cdb3;
+		border-radius: min(1.8cqw, 10px);
+		background: #fffdf5;
+		color: #655b48;
+		font: inherit;
+		font-size: min(4.8cqw, 31cqh);
+		line-height: 1;
+		box-shadow: 0 3px #d8ceb1;
+		cursor: pointer;
+		transition: transform 130ms ease, background-color 130ms ease;
+	}
+
+	svg {
+		width: 78%;
+		height: 46cqh;
+	}
+
+	button[aria-pressed='true'] {
+		background: color-mix(in srgb, var(--tom) 15%, #fffdf5);
+		border-color: var(--cor);
+		color: var(--cor);
+		box-shadow: inset 0 0 0 1px var(--cor), 0 3px var(--cor);
+	}
+
+	button:focus-visible {
+		outline: 2px dashed #3c3836;
+		outline-offset: 3px;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		button:hover { transform: translateY(-3px); }
+		button:active { transform: translateY(1px); }
+	}
+
+	@container (height < 48px) or (width < 265px) {
+		svg { height: 75cqh; }
+		span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+</style>

@@ -1,0 +1,97 @@
+---
+import { skins } from '../scripts/skins';
+---
+
+<article id="como-jogar" tabindex="-1" aria-labelledby="guia">
+	<div class="conteudo">
+		<h2 id="guia">Como jogar o jogo da cobrinha</h2>
+		<p>
+			Se você jogava Snake nos celulares da Nokia, já conhece o desafio.
+			Guie a cobra até o quadrado vermelho e deixe espaço para a cauda passar.
+			Cada comida vale <strong>7 pontos</strong> e acrescenta uma casa ao corpo.
+			A partida termina se a cabeça atingir a borda, uma parede ou o próprio corpo.
+		</p>
+
+		<h2>Controles e aceleração</h2>
+		<dl>
+			<dt>Computador</dt>
+			<dd>Pressione <kbd>Enter</kbd> para jogar. Use as setas ou <kbd>WASD</kbd> para virar e a barra de espaço para pausar ou continuar.</dd>
+			<dt>Celular</dt>
+			<dd>Toque no tabuleiro para iniciar e deslize na direção desejada. Outro toque pausa ou retoma a partida.</dd>
+			<dt>Velocidade 2×</dt>
+			<dd>Segure a seta ou a letra da direção atual para acelerar. Solte antes da curva para voltar à velocidade normal.</dd>
+		</dl>
+
+		<h2>Quando aparecem as paredes?</h2>
+		<p>
+			A cobra fica mais rápida conforme cresce. A cada 100 pontos, uma nova parede aparece e as anteriores continuam no mapa.
+			Como a pontuação sobe de sete em sete, a primeira parede em L surge aos <strong>105 pontos</strong>,
+			depois de 15 comidas. A partir de <strong>504 pontos</strong>, as novas paredes têm formato de zigue-zague.
+		</p>
+		<p>Para sair de um canto, faça duas curvas de 90 graus. A cobra não pode dar meia-volta de uma só vez.</p>
+
+		<h2>Escolha sua skin</h2>
+		<p>Escolha uma das miniaturas para trocar as cores da cobra. No celular, toque no tabuleiro para pausar e ver as skins durante a partida. Todas têm a mesma velocidade.</p>
+		<ul>
+			{skins.map(({ nome, cores }) => (
+				<li>
+					<span aria-hidden="true">{cores.map(cor => <i style={{ backgroundColor: cor }}></i>)}</span>
+					{nome}
+				</li>
+			))}
+		</ul>
+
+		<h2>Perguntas frequentes</h2>
+		<details>
+			<summary>Posso jogar Snake online grátis sem baixar nada?</summary>
+			<p>Sim. O jogo roda direto no navegador do celular ou do computador, sem instalação nem cadastro.</p>
+		</details>
+		<details>
+			<summary>Onde ficam salvos meu recorde e minha skin?</summary>
+			<p>O jogo guarda os dois neste navegador, se o armazenamento local estiver disponível. Limpar os dados do site apaga essas preferências.</p>
+		</details>
+		<details>
+			<summary>Como começo uma nova partida?</summary>
+			<p>Depois do fim de jogo, toque no tabuleiro ou aperte Enter. A pontuação volta a zero e as paredes desaparecem. O recorde fica guardado.</p>
+		</details>
+		<a href="#inicio">↑ Voltar ao jogo</a>
+	</div>
+</article>
+
+<style>
+	article {
+		border-top: 2px solid #d9cfb3;
+		background: #fffdf5;
+		font: 1rem/1.65 system-ui, sans-serif;
+	}
+
+	.conteudo {
+		max-width: 46rem;
+		margin: auto;
+		padding: clamp(2rem, 6vw, 5rem) max(6vw, env(safe-area-inset-left)) 5rem;
+	}
+
+	h2, summary, a, li {
+		font: 400 1.55rem/1.15 VT323, monospace;
+	}
+
+	h2 { font-size: clamp(2rem, 4vw, 2.55rem); margin: 1.15em 0 0.4em; }
+	h2:first-child { margin-top: 0; color: #575f19; }
+	p, dl { margin: 0.7em 0; }
+	dl { display: grid; grid-template-columns: auto 1fr; gap: 1rem 2rem; }
+	dt { font-weight: bold; }
+	dd { margin: 0; }
+	kbd { border: 1px solid #d9cfb3; border-bottom-width: 3px; padding: 1px 5px; border-radius: 5px; }
+	ul { display: flex; gap: 1rem 1.6rem; flex-wrap: wrap; padding: 0; }
+	li { display: flex; align-items: center; gap: 0.45rem; font-size: 1.35rem; }
+	li span { display: flex; width: 2.25rem; height: 0.65rem; }
+	i { flex: 1; }
+	details { border-top: 1px solid #d9cfb3; padding: 1rem 0; }
+	summary { cursor: pointer; }
+	a { display: inline-block; margin-top: 1.25rem; color: #575f19; text-underline-offset: 4px; }
+
+	@media (max-width: 35rem) {
+		dl { display: block; }
+		dd { margin-bottom: 1em; }
+	}
+</style>

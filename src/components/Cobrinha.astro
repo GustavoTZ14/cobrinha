@@ -1,0 +1,259 @@
+---
+import '@fontsource/vt323/latin-400.css';
+import Controles from './Controles.astro';
+import Skins from './Skins.astro';
+---
+
+<div class="pagina">
+	<div class="anuncio topo"></div>
+	<div class="anuncio esquerda"></div>
+	<section id="cobrinha" aria-labelledby="titulo" data-estado="inicio">
+		<div class="jogo">
+			<header>
+				<span class="placar">
+					<button type="button" id="som" aria-label="Som do jogo" aria-pressed="true" title="Silenciar o jogo">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path fill="currentColor" d="M2 8h4l6-5v18l-6-5H2z" />
+							<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+								<path class="ondas" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+								<path class="mudo" d="m16 9 6 6m0-6-6 6" />
+							</g>
+						</svg>
+					</button>
+					<span id="pontos" aria-label="Pontos">0000</span>
+					<span id="velocidade" hidden>2x</span>
+				</span>
+				<h1 id="titulo">Jogo da Cobrinha</h1>
+				<span>RECORDE <span id="recorde">0000</span></span>
+			</header>
+			<div class="campo">
+				<canvas width="480" height="300" aria-label="Campo do jogo">
+					Use as setas, WASD ou deslize para mover. Segure a tecla da direção atual para acelerar.
+					Use espaço ou toque para pausar.
+				</canvas>
+				<Controles />
+			</div>
+			<div class="opcoes">
+				<div class="mensagem">
+					<p role="status">
+						<span class="teclado">Toque ou aperte Enter</span>
+						<span class="toque">Toque para jogar</span>
+					</p>
+					<a href="#como-jogar">Como jogar ↓</a>
+				</div>
+				<Skins />
+			</div>
+		</div>
+	</section>
+	<div class="anuncio direita"></div>
+	<div class="anuncio rodape"></div>
+</div>
+
+<script src="../scripts/cobrinha.ts"></script>
+
+<style>
+	.pagina {
+		--banner: clamp(50px, 9dvh, 90px);
+		--lateral: min(12vw, 160px);
+		box-sizing: border-box;
+		height: 100dvh;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right)
+			env(safe-area-inset-bottom) env(safe-area-inset-left);
+		display: grid;
+		grid-template:
+			"topo topo topo" var(--banner)
+			"esquerda jogo direita" minmax(0, 1fr)
+			"rodape rodape rodape" var(--banner)
+			/ var(--lateral) minmax(0, 1fr) var(--lateral);
+		gap: clamp(4px, 1vmin, 12px);
+		background: #f8f2dc;
+		color: #3c3836;
+		font-family: VT323, monospace;
+	}
+
+	.topo { grid-area: topo; }
+	.esquerda { grid-area: esquerda; }
+	.direita { grid-area: direita; }
+	.rodape { grid-area: rodape; }
+
+	.anuncio {
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+	}
+
+	#cobrinha {
+		grid-area: jogo;
+		container-type: size;
+		display: grid;
+		grid-template-columns: 100%;
+		place-items: center;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.jogo {
+		--faixa: clamp(24px, 5cqh, 40px);
+		--borda: 4px;
+		--espaco: clamp(3px, 1cqh, 8px);
+		--skins: clamp(36px, 10cqh, 72px);
+		--altura: calc(100cqh - 2 * (var(--faixa) + var(--borda)) - 3 * var(--espaco) - var(--skins));
+		--formato: var(--proporcao, 1.6);
+		width: min(100cqw, calc(var(--altura) * var(--formato) + 2 * var(--borda)));
+		container-type: inline-size;
+		display: grid;
+		grid-template-rows: var(--faixa) auto var(--faixa) var(--skins);
+		gap: var(--espaco);
+	}
+
+	header {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		font-size: min(32px, var(--faixa), 5.8cqw);
+		white-space: nowrap;
+		border-bottom: var(--borda) solid;
+	}
+
+	h1 {
+		font: inherit;
+		margin: 0;
+	}
+
+	header > span:last-child { justify-self: end; }
+
+	.placar {
+		display: flex;
+		align-items: center;
+		gap: min(1cqw, 8px);
+	}
+
+	#som {
+		display: grid;
+		place-items: center;
+		width: clamp(26px, 8cqw, 36px);
+		height: clamp(24px, 4cqh, 34px);
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	#som svg { width: 70%; }
+	#som:hover { color: #656414; }
+	#som[aria-pressed='true'] .mudo,
+	#som[aria-pressed='false'] .ondas { display: none; }
+
+	#velocidade {
+		color: #656414;
+	}
+
+	.campo {
+		position: relative;
+		touch-action: none;
+	}
+
+	canvas {
+		display: block;
+		width: calc(100% - 2 * var(--borda));
+		height: auto;
+		aspect-ratio: var(--formato);
+		border: var(--borda) solid;
+		image-rendering: pixelated;
+	}
+
+	.opcoes { display: contents; }
+
+	.mensagem {
+		display: flex;
+		justify-content: center;
+		gap: 0.9em;
+		font-size: min(24px, 6.5cqw, 6cqh);
+		line-height: 1;
+	}
+
+	p { margin: 0; }
+	.teclado { display: var(--guia-teclado, inline); }
+	.toque { display: var(--guia-toque, none); }
+	.mensagem a { color: #595d16; text-underline-offset: 3px; }
+	[data-estado='jogando'] a, [data-estado='fim'] a { display: none; }
+
+	/* Reserve o tabuleiro vertical antes de o script inicializar o canvas. */
+	@container (aspect-ratio < 4 / 5) {
+		.jogo { --formato: var(--proporcao, 0.625); }
+	}
+
+	@media (max-height: 500px) {
+		.pagina { --banner: 9dvh; }
+		.jogo { --borda: 2px; }
+	}
+
+	@media (pointer: coarse), (max-width: 767px), (max-width: 960px) and (max-height: 540px) {
+		.pagina {
+			--guia-teclado: none;
+			--guia-toque: block;
+		}
+	}
+
+	@media (max-width: 767px), (max-width: 960px) and (max-height: 540px) {
+		.pagina {
+			--celular: 1;
+			grid-template: "jogo" minmax(0, 1fr) / minmax(0, 1fr);
+			gap: 0;
+		}
+
+		.anuncio { display: none; }
+
+		.jogo {
+			--borda: 2px;
+			--reserva: 96px;
+			width: 100%;
+			height: 100cqh;
+			grid-template-rows: clamp(26px, 4.5cqh, 36px) minmax(0, 1fr);
+			grid-template-columns: 100%;
+			gap: 0;
+		}
+
+		header {
+			padding: 0 8px;
+			border: 0;
+			font-size: min(26px, 5.6cqw);
+		}
+
+		.campo, .opcoes { grid-area: 2 / 1; }
+		canvas {
+			position: absolute;
+			inset: 0;
+			box-sizing: border-box;
+			width: 100%;
+			height: 100%;
+			aspect-ratio: auto;
+		}
+
+		.opcoes {
+			position: relative;
+			align-self: end;
+			display: grid;
+			height: var(--reserva);
+			box-sizing: border-box;
+			margin: var(--borda);
+			padding: 4px 8px 8px;
+			grid-template-rows: 26px 1fr;
+			gap: 4px;
+			background: linear-gradient(transparent, #f8f2dc 38%);
+		}
+
+		.mensagem { align-items: center; }
+		[data-estado='jogando'] .opcoes { display: none; }
+	}
+
+	@media (max-height: 540px) and (max-width: 960px) and (orientation: landscape) {
+		.jogo { --reserva: 52px; }
+		.opcoes {
+			grid-template-rows: 1fr;
+			grid-template-columns: 1fr 1fr;
+		}
+		.mensagem { font-size: min(22px, 3.1cqw); }
+	}
+</style>

@@ -1,0 +1,248 @@
+---
+const direcoes = [
+	{ letra: 'W', seta: 'Cima', giro: 0 },
+	{ letra: 'A', seta: 'Esquerda', giro: -90 },
+	{ letra: 'S', seta: 'Baixo', giro: 180 },
+	{ letra: 'D', seta: 'Direita', giro: 90 },
+];
+---
+
+<div class="controles" aria-label="Controles do jogo" role="group">
+	<div class="movimento">
+		<div class="direcoes">
+			{direcoes.map(({ letra }) => <kbd>{letra}</kbd>)}
+		</div>
+		<span>ou</span>
+		<div class="direcoes">
+			{direcoes.map(({ seta, giro }) => (
+				<kbd>
+					<svg viewBox="0 0 24 24" role="img" aria-label={seta}>
+						<path transform={`rotate(${giro} 12 12)`} d="M12 20V4M5 11l7-7 7 7" />
+					</svg>
+				</kbd>
+			))}
+		</div>
+	</div>
+	<div class="acoes">
+		<span class="iniciar"><kbd>Enter</kbd> Jogar</span>
+		<span><kbd>Espaço</kbd> <span class="iniciar">Pausar</span><span class="retomar">Continuar</span></span>
+	</div>
+	<div class="dica">Segure a tecla da direção atual para acelerar</div>
+
+	<div class="gestos">
+		<svg viewBox="0 0 180 180" role="img" aria-label="Deslize para cima, para a direita, para baixo ou para a esquerda">
+			{direcoes.map(({ giro }) => (
+				<g transform={`rotate(${giro} 90 90)`}>
+					<path class="seta" d="M90 47V14M77 27l13-13 13 13" />
+				</g>
+			))}
+			<circle class="origem" cx="90" cy="90" r="5" />
+			<g class="dedo">
+				<circle class="contato" cx="90" cy="90" r="17" />
+				<g transform="translate(90 90) rotate(-20) scale(0.72) translate(-90 -90)">
+					<path class="mao" d="M83 110V89a6 6 0 0 1 12 0v14a5 5 0 0 1 10 1v2a5 5 0 0 1 10 2v3a5 5 0 0 1 10 2v10c0 15-7 22-21 22-10 0-15-4-21-11l-12-15c-4-5 2-11 7-7l5 4z" />
+					<path d="M95 102v9m10-6v8m10-3v6" />
+				</g>
+			</g>
+		</svg>
+		<div class="instrucao">
+			Deslize o dedo para virar
+			<span class="iniciar">Toque para pausar</span>
+			<span class="retomar">Toque para continuar</span>
+		</div>
+	</div>
+</div>
+
+<style>
+	.controles {
+		position: absolute;
+		inset: 0 0 var(--reserva, 0px);
+		container-type: size;
+		pointer-events: none;
+		color: #716953;
+		transition: opacity 150ms ease;
+	}
+
+	:global([data-estado='jogando']) .controles,
+	:global([data-estado='fim']) .controles {
+		visibility: hidden;
+		opacity: 0;
+		transition: opacity 150ms ease, visibility 0s 150ms;
+	}
+
+	.movimento, .acoes {
+		--tecla: min(52px, 10cqw, 11cqh);
+		--relevo: min(4px, 0.8cqw, 1cqh);
+		position: absolute;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		display: var(--guia-teclado, flex);
+		align-items: center;
+		gap: min(3.5cqw, 32px);
+		font-size: min(25px, 5.5cqw, 8cqh);
+	}
+
+	.movimento {
+		top: 30%;
+	}
+
+	.direcoes {
+		display: grid;
+		grid-template-columns: repeat(3, var(--tecla));
+		gap: calc(var(--tecla) * 0.19) calc(var(--tecla) * 0.13);
+	}
+
+	kbd {
+		--sombra: 0 var(--relevo) #d9cfb3, 0 calc(var(--relevo) + 1px) #beb393,
+			0 6px 10px #70582b14, inset 0 2px white;
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		color: #645e4b;
+		background: linear-gradient(#ffffff75, transparent), #faf6e9;
+		border: 1px solid #cfc6ac;
+		border-radius: calc(var(--tecla) * 0.17);
+		box-shadow: var(--sombra);
+		font: inherit;
+		line-height: 1;
+	}
+
+	.direcoes kbd {
+		height: var(--tecla);
+		font-size: calc(var(--tecla) * 0.68);
+	}
+
+	.direcoes kbd:first-child { grid-column: 2; }
+	.direcoes kbd:nth-child(2) { grid-column: 1; animation-delay: 3s; }
+	.direcoes kbd:nth-child(3) { animation-delay: 2s; }
+	.direcoes kbd:nth-child(4) { animation-delay: 1s; }
+
+	svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	kbd svg { width: 52%; }
+
+	.acoes {
+		top: 69%;
+		white-space: nowrap;
+	}
+
+	.dica {
+		display: var(--guia-teclado, block);
+		position: absolute;
+		top: 82%;
+		width: 100%;
+		text-align: center;
+		font-size: min(22px, 4.8cqw, 7cqh);
+	}
+
+	.gestos { display: var(--guia-toque, none); }
+
+	.gestos svg {
+		position: absolute;
+		left: 50%;
+		top: 32%;
+		width: min(55cqw, 51cqh, 218px);
+		transform: translate(-50%, -50%);
+	}
+
+	.seta { stroke-width: 5; }
+	.origem { fill: #928764; stroke: none; }
+	.contato { stroke: #888537; fill: #dfdf9b88; }
+	.mao { fill: #fffdf5; }
+	.dedo { stroke: #524b39; stroke-width: 3; }
+
+	.instrucao {
+		position: absolute;
+		top: 76%;
+		transform: translateY(-50%);
+		width: 100%;
+		text-align: center;
+		color: #514b38;
+		font-size: min(34px, 8cqw, 10cqh);
+		line-height: 1.2;
+	}
+
+	.instrucao span {
+		display: block;
+		color: #716953;
+		font-size: 0.76em;
+		margin-top: 0.3em;
+	}
+
+	@keyframes deslizar {
+		0%, 23%, 25%, 48%, 50%, 73%, 75%, 98%, 100% { transform: translate(0, 0); }
+		14%, 17% { transform: translateY(-14%); }
+		39%, 42% { transform: translateX(14%); }
+		64%, 67% { transform: translateY(14%); }
+		89%, 92% { transform: translateX(-14%); }
+	}
+
+	@keyframes destacar {
+		0%, 23%, 100% { stroke: currentColor; stroke-width: 5; }
+		8%, 17% { stroke: #79740e; stroke-width: 7; }
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(#cobrinha:is([data-estado='inicio'], [data-estado='pausa'])) .gestos {
+			.dedo { animation: deslizar 6s ease-in-out infinite; }
+			.seta { animation: destacar 6s ease-in-out infinite; }
+			g:nth-child(2) .seta { animation-delay: 4.5s; }
+			g:nth-child(3) .seta { animation-delay: 3s; }
+			g:nth-child(4) .seta { animation-delay: 1.5s; }
+		}
+	}
+
+	.acoes > span {
+		display: flex;
+		align-items: center;
+		gap: 0.45em;
+	}
+
+	.acoes kbd {
+		padding: 0.22em 0.55em;
+	}
+
+	.acoes .iniciar kbd { animation-delay: 4s; }
+	.acoes > span:last-child kbd { animation-delay: 5s; }
+
+	:global([data-estado='pausa']) .iniciar,
+	:global(#cobrinha:not([data-estado='pausa'])) .retomar {
+		display: none;
+	}
+
+	@keyframes pressionar {
+		0%, 12%, 100% {
+			transform: translateY(0);
+			background-color: #faf6e9;
+			border-color: #cfc6ac;
+			color: #645e4b;
+			box-shadow: var(--sombra);
+		}
+		3%, 8% {
+			transform: translateY(var(--relevo));
+			background-color: #e6e9b8;
+			border-color: #b8b884;
+			color: #656414;
+			box-shadow: 0 1px #adab78, inset 0 2px 4px #7874361a;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global([data-estado='inicio']) kbd,
+		:global([data-estado='pausa']) kbd {
+			animation-name: pressionar;
+			animation-duration: 6s;
+			animation-iteration-count: infinite;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.controles { transition: none !important; }
+	}
+</style>
