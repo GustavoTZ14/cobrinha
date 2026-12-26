@@ -1,22 +1,25 @@
 ---
+import { idioma, textos } from '../i18n';
+
+const t = textos[idioma(Astro.currentLocale)];
 const direcoes = [
-	{ letra: 'W', seta: 'Cima', giro: 0 },
-	{ letra: 'A', seta: 'Esquerda', giro: -90 },
-	{ letra: 'S', seta: 'Baixo', giro: 180 },
-	{ letra: 'D', seta: 'Direita', giro: 90 },
+	{ letra: 'W', giro: 0 },
+	{ letra: 'A', giro: -90 },
+	{ letra: 'S', giro: 180 },
+	{ letra: 'D', giro: 90 },
 ];
 ---
 
-<div class="controles" aria-label="Controles do jogo" role="group">
+<div class="controles" aria-label={t.controles} role="group">
 	<div class="movimento">
 		<div class="direcoes">
 			{direcoes.map(({ letra }) => <kbd>{letra}</kbd>)}
 		</div>
-		<span>ou</span>
+		<span>{t.ou}</span>
 		<div class="direcoes">
-			{direcoes.map(({ seta, giro }) => (
+			{direcoes.map(({ giro }, i) => (
 				<kbd>
-					<svg viewBox="0 0 24 24" role="img" aria-label={seta}>
+					<svg viewBox="0 0 24 24" role="img" aria-label={t.direcoes[i]}>
 						<path transform={`rotate(${giro} 12 12)`} d="M12 20V4M5 11l7-7 7 7" />
 					</svg>
 				</kbd>
@@ -24,13 +27,13 @@ const direcoes = [
 		</div>
 	</div>
 	<div class="acoes">
-		<span class="iniciar"><kbd>Enter</kbd> Jogar</span>
-		<span><kbd>Espaço</kbd> <span class="iniciar">Pausar</span><span class="retomar">Continuar</span></span>
+		<span class="iniciar"><kbd>Enter</kbd> {t.jogar}</span>
+		<span><kbd>{t.espaco}</kbd> <span class="iniciar">{t.pausar}</span><span class="retomar">{t.continuar}</span></span>
 	</div>
-	<div class="dica">Segure a tecla da direção atual para acelerar</div>
+	<div class="dica">{t.acelerar}</div>
 
 	<div class="gestos">
-		<svg viewBox="0 0 180 180" role="img" aria-label="Deslize para cima, para a direita, para baixo ou para a esquerda">
+		<svg viewBox="0 0 180 180" role="img" aria-label={t.gestos}>
 			{direcoes.map(({ giro }) => (
 				<g transform={`rotate(${giro} 90 90)`}>
 					<path class="seta" d="M90 47V14M77 27l13-13 13 13" />
@@ -46,9 +49,9 @@ const direcoes = [
 			</g>
 		</svg>
 		<div class="instrucao">
-			Deslize o dedo para virar
-			<span class="iniciar">Toque para pausar</span>
-			<span class="retomar">Toque para continuar</span>
+			{t.virar}
+			<span class="iniciar">{t.pausarToque}</span>
+			<span class="retomar">{t.continuarToque}</span>
 		</div>
 	</div>
 </div>

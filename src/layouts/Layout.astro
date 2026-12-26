@@ -1,25 +1,27 @@
 ---
 import fonte from '@fontsource/vt323/files/vt323-latin-400-normal.woff2?url';
+import { idioma, textos } from '../i18n';
 
-const titulo = 'Jogo da Cobrinha Online Grátis – Snake Clássico';
-const descricao = 'Jogue o clássico jogo da cobrinha online grátis no celular ou PC. Escolha entre seis skins, acelere e desvie das paredes para bater seu recorde. Sem baixar nada.';
+const lang = idioma(Astro.currentLocale);
+const ingles = lang === 'en';
+const { nome, titulo, descricao, imagem: textoImagem } = textos[lang];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const pagina = Astro.site && new URL(base, Astro.site);
-const imagem = pagina ? new URL('cobrinha.png', pagina).href : base + 'cobrinha.png';
-const textoImagem = 'Jogo da Cobrinha com tabuleiro quadriculado e seis skins em pixel art';
+const raiz = Astro.site ? new URL(base, Astro.site).href : base;
+const pagina = Astro.site && new URL(ingles ? 'en/' : '.', raiz);
+const imagem = raiz + (ingles ? 'snake.png' : 'cobrinha.png');
 const verificacao = import.meta.env.GOOGLE_SITE_VERIFICATION;
 const dados = {
 	'@context': 'https://schema.org',
 	'@type': ['VideoGame', 'WebApplication'],
-	name: 'Jogo da Cobrinha',
-	alternateName: 'Snake',
+	name: nome,
+	alternateName: ingles ? 'Snake Game' : 'Snake',
 	description: descricao,
 	url: pagina?.href,
 	image: imagem,
-	inLanguage: 'pt-BR',
+	inLanguage: ingles ? 'en' : 'pt-BR',
 	applicationCategory: 'GameApplication',
 	genre: 'Arcade',
-	gamePlatform: 'Navegador web',
+	gamePlatform: ingles ? 'Web browser' : 'Navegador web',
 	operatingSystem: 'Any',
 	playMode: 'https://schema.org/SinglePlayer',
 	isAccessibleForFree: true,
@@ -28,9 +30,36 @@ const dados = {
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={dados.inLanguage}>
 	<head>
 		<meta charset="utf-8" />
+		<script is:inline data-base={base}>
+			(() => {
+				const url = new URL(location.href);
+				const escolha = url.searchParams.get('lang');
+				const manual = escolha === 'pt' || escolha === 'en';
+				let salvo;
+				try {
+					if (manual) localStorage.setItem('idioma', escolha);
+					salvo = localStorage.getItem('idioma');
+				} catch {
+					// Com o armazenamento bloqueado, mantenha a escolha na URL.
+				}
+				const atual = document.documentElement.lang === 'en' ? 'en' : 'pt';
+				const navegador = navigator.languages?.[0] || navigator.language || 'pt';
+				const automatico = /^pt(-|$)/i.test(navegador) ? 'pt' : 'en';
+				const preferido = salvo === 'pt' || salvo === 'en' ? salvo : automatico;
+				// Links diretos para a versão inglesa continuam em inglês.
+				const destino = manual ? escolha : atual === 'en' ? 'en' : preferido;
+				if (manual && salvo === escolha) url.searchParams.delete('lang');
+				if (destino !== atual) {
+					url.pathname = document.currentScript.dataset.base + (destino === 'en' ? 'en/' : '');
+					location.replace(url);
+				} else if (url.href !== location.href) {
+					history.replaceState(history.state, '', url);
+				}
+			})();
+		</script>
 		<script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-M6DW9P27"></script>
 		<script is:inline>
 			window.dataLayer = window.dataLayer || [];
@@ -45,13 +74,17 @@ const dados = {
 		<meta name="robots" content="index, follow, max-image-preview:large" />
 		{verificacao && <meta name="google-site-verification" content={verificacao} />}
 		{pagina && <link rel="canonical" href={pagina.href} />}
-		{pagina && <link rel="sitemap" type="application/xml" href={new URL('sitemap-index.xml', pagina)} />}
+		<link rel="alternate" hreflang="pt-BR" href={raiz} />
+		<link rel="alternate" hreflang="en" href={raiz + 'en/'} />
+		<link rel="alternate" hreflang="x-default" href={raiz} />
+		{pagina && <link rel="sitemap" type="application/xml" href={raiz + 'sitemap-index.xml'} />}
 		<link rel="icon" type="image/svg+xml" href={base + 'favicon.svg'} />
 		<meta name="generator" content={Astro.generator} />
 
 		<meta property="og:type" content="website" />
-		<meta property="og:locale" content="pt_BR" />
-		<meta property="og:site_name" content="Jogo da Cobrinha" />
+		<meta property="og:locale" content={ingles ? 'en_US' : 'pt_BR'} />
+		<meta property="og:locale:alternate" content={ingles ? 'pt_BR' : 'en_US'} />
+		<meta property="og:site_name" content={nome} />
 		<meta property="og:title" content={titulo} />
 		<meta property="og:description" content={descricao} />
 		{pagina && <meta property="og:url" content={pagina.href} />}

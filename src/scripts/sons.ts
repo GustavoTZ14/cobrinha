@@ -1,6 +1,8 @@
 import urlTrilha from '../assets/sons/trilha.mp3?url';
 import urlMordida from '../assets/sons/mordida.mp3?inline';
+import { avisos, idioma } from '../i18n';
 
+const aviso = avisos[idioma(document.documentElement.lang)];
 const botao = document.querySelector<HTMLButtonElement>('#som')!;
 let ligado = true;
 let jogando = false;
@@ -74,7 +76,7 @@ export function tocarMordida() {
 
 function atualizarBotao() {
 	botao.setAttribute('aria-pressed', String(ligado));
-	botao.title = ligado ? 'Silenciar o jogo' : 'Ativar o som';
+	botao.title = ligado ? aviso.silenciar : aviso.ativar;
 }
 
 atualizarBotao();

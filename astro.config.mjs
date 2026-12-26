@@ -11,5 +11,8 @@ const site = process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined;
 export default defineConfig({
 	site: site?.origin,
 	base: site?.pathname,
-	integrations: site ? [sitemap()] : [],
+	i18n: { defaultLocale: 'pt', locales: ['pt', 'en'] },
+	integrations: site ? [sitemap({
+		i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', en: 'en' } },
+	})] : [],
 });

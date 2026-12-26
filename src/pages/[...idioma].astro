@@ -2,6 +2,10 @@
 import Cobrinha from '../components/Cobrinha.astro';
 import Guia from '../components/Guia.astro';
 import Layout from '../layouts/Layout.astro';
+
+export function getStaticPaths() {
+	return [{ params: { idioma: undefined } }, { params: { idioma: 'en' } }];
+}
 ---
 
 <Layout>

@@ -1,9 +1,11 @@
 import { skins } from './skins';
 import { somDaPartida, tocarMordida } from './sons';
+import { avisos, idioma } from '../i18n';
 
 type Vetor = [number, number];
 type Estado = 'inicio' | 'jogando' | 'pausa' | 'fim';
 
+const aviso = avisos[idioma(document.documentElement.lang)];
 const jogo = document.querySelector<HTMLElement>('#cobrinha')!;
 const campo = jogo.querySelector('canvas')!;
 const tela = campo.getContext('2d')!;
@@ -312,7 +314,7 @@ function mudarEstado(novo: Estado, aviso: string, avisoCelular = aviso) {
 }
 
 function finalizar() {
-	mudarEstado('fim', 'FIM DE JOGO! Toque ou aperte Enter', 'FIM DE JOGO! Toque para jogar de novo');
+	mudarEstado('fim', aviso.fim, aviso.fimToque);
 	desenhar();
 }
 
@@ -326,7 +328,7 @@ function jogar() {
 function alternarPausa() {
 	if (estado !== 'jogando') return jogar();
 	window.clearTimeout(temporizador);
-	mudarEstado('pausa', 'PAUSADO');
+	mudarEstado('pausa', aviso.pausa);
 	desenharCampo();
 }
 

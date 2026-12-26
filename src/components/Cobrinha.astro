@@ -2,6 +2,14 @@
 import '@fontsource/vt323/latin-400.css';
 import Controles from './Controles.astro';
 import Skins from './Skins.astro';
+import { avisos, idioma, textos } from '../i18n';
+
+const lang = idioma(Astro.currentLocale);
+const t = textos[lang];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const troca = lang === 'en'
+	? { lang: 'pt-BR', url: base + '?lang=pt', titulo: 'Mudar para português', sigla: 'PT' }
+	: { lang: 'en', url: base + 'en/?lang=en', titulo: 'Switch to English', sigla: 'EN' };
 ---
 
 <div class="pagina">
@@ -11,7 +19,7 @@ import Skins from './Skins.astro';
 		<div class="jogo">
 			<header>
 				<span class="placar">
-					<button type="button" id="som" aria-label="Som do jogo" aria-pressed="true" title="Silenciar o jogo">
+					<button type="button" id="som" aria-label={t.som} aria-pressed="true" title={avisos[lang].silenciar}>
 						<svg viewBox="0 0 24 24" aria-hidden="true">
 							<path fill="currentColor" d="M2 8h4l6-5v18l-6-5H2z" />
 							<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -20,26 +28,32 @@ import Skins from './Skins.astro';
 							</g>
 						</svg>
 					</button>
-					<span id="pontos" aria-label="Pontos">0000</span>
+					<span id="pontos" aria-label={t.pontos}>0000</span>
 					<span id="velocidade" hidden>2x</span>
 				</span>
-				<h1 id="titulo">Jogo da Cobrinha</h1>
-				<span>RECORDE <span id="recorde">0000</span></span>
+				<h1 id="titulo">{t.nome}</h1>
+				<span>{t.recorde} <span id="recorde">0000</span></span>
 			</header>
 			<div class="campo">
-				<canvas width="480" height="300" aria-label="Campo do jogo">
-					Use as setas, WASD ou deslize para mover. Segure a tecla da direção atual para acelerar.
-					Use espaço ou toque para pausar.
-				</canvas>
+				<canvas width="480" height="300" aria-label={t.campo}>{t.instrucoes}</canvas>
 				<Controles />
 			</div>
 			<div class="opcoes">
 				<div class="mensagem">
 					<p role="status">
-						<span class="teclado">Toque ou aperte Enter</span>
-						<span class="toque">Toque para jogar</span>
+						<span class="teclado">{t.inicio}</span>
+						<span class="toque">{t.inicioToque}</span>
 					</p>
-					<a href="#como-jogar">Como jogar ↓</a>
+					<a class="guia" href="#como-jogar">{t.guia} ↓</a>
+					<a class="idioma" href={troca.url} lang={troca.lang} hreflang={troca.lang}
+						aria-label={troca.titulo} title={troca.titulo}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+							<circle cx="12" cy="12" r="10" />
+							<ellipse cx="12" cy="12" rx="4.5" ry="10" />
+							<path d="M2 12h20" />
+						</svg>
+						{troca.sigla}
+					</a>
 				</div>
 				<Skins />
 			</div>
@@ -167,17 +181,27 @@ import Skins from './Skins.astro';
 
 	.mensagem {
 		display: flex;
+		align-items: center;
 		justify-content: center;
-		gap: 0.9em;
-		font-size: min(24px, 6.5cqw, 6cqh);
+		gap: 0.5em;
+		font-size: min(24px, 5.6cqw, 6cqh);
 		line-height: 1;
 	}
 
 	p { margin: 0; }
 	.teclado { display: var(--guia-teclado, inline); }
 	.toque { display: var(--guia-toque, none); }
-	.mensagem a { color: #595d16; text-underline-offset: 3px; }
-	[data-estado='jogando'] a, [data-estado='fim'] a { display: none; }
+	.mensagem a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 24px;
+		color: #595d16;
+		text-underline-offset: 3px;
+	}
+	.idioma { gap: 0.18em; padding-inline: 0.2em; }
+	.idioma svg { width: 0.85em; }
+	[data-estado='pausa'] .idioma, [data-estado='jogando'] a, [data-estado='fim'] .guia { display: none; }
+	[data-estado='fim'] .mensagem { font-size: min(24px, 5.1cqw, 6cqh); }
 
 	/* Reserve o tabuleiro vertical antes de o script inicializar o canvas. */
 	@container (aspect-ratio < 4 / 5) {
@@ -244,7 +268,6 @@ import Skins from './Skins.astro';
 			background: linear-gradient(transparent, #f8f2dc 38%);
 		}
 
-		.mensagem { align-items: center; }
 		[data-estado='jogando'] .opcoes { display: none; }
 	}
 
@@ -254,6 +277,7 @@ import Skins from './Skins.astro';
 			grid-template-rows: 1fr;
 			grid-template-columns: 1fr 1fr;
 		}
-		.mensagem { font-size: min(22px, 3.1cqw); }
+		.mensagem { font-size: min(22px, 2.8cqw); }
+		[data-estado='fim'] .mensagem { font-size: min(22px, 2.55cqw); }
 	}
 </style>

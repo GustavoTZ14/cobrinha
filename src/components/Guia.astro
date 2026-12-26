@@ -1,60 +1,112 @@
 ---
 import { skins } from '../scripts/skins';
+import { idioma } from '../i18n';
+
+const lang = idioma(Astro.currentLocale);
+const ingles = lang === 'en';
 ---
 
 <article id="como-jogar" tabindex="-1" aria-labelledby="guia">
 	<div class="conteudo">
-		<h2 id="guia">Como jogar o jogo da cobrinha</h2>
-		<p>
-			Se você jogava Snake nos celulares da Nokia, já conhece o desafio.
-			Guie a cobra até o quadrado vermelho e deixe espaço para a cauda passar.
-			Cada comida vale <strong>7 pontos</strong> e acrescenta uma casa ao corpo.
-			A partida termina se a cabeça atingir a borda, uma parede ou o próprio corpo.
-		</p>
+		{ingles ? (<>
+			<h2 id="guia">How to play Classic Snake</h2>
+			<p>
+				If you played Snake on a Nokia phone, you’ll know the challenge.
+				Guide the snake to the red square and leave room for its tail.
+				Each bite earns you <strong>7 points</strong> and makes the snake one square longer.
+				The game ends if you hit the edge of the board, a wall or your own tail.
+			</p>
 
-		<h2>Controles e aceleração</h2>
-		<dl>
-			<dt>Computador</dt>
-			<dd>Pressione <kbd>Enter</kbd> para jogar. Use as setas ou <kbd>WASD</kbd> para virar e a barra de espaço para pausar ou continuar.</dd>
-			<dt>Celular</dt>
-			<dd>Toque no tabuleiro para iniciar e deslize na direção desejada. Outro toque pausa ou retoma a partida.</dd>
-			<dt>Velocidade 2×</dt>
-			<dd>Segure a seta ou a letra da direção atual para acelerar. Solte antes da curva para voltar à velocidade normal.</dd>
-		</dl>
+			<h2>Controls and speed</h2>
+			<dl>
+				<dt>Computer</dt>
+				<dd>Press <kbd>Enter</kbd> to play. Use the arrow keys or <kbd>WASD</kbd> to turn. Press the space bar to pause or resume.</dd>
+				<dt>Mobile</dt>
+				<dd>Tap the board to start and swipe in the direction you want to go. Tap again to pause or resume.</dd>
+				<dt>Double speed</dt>
+				<dd>Hold the arrow key or letter for your current direction to double your speed. Release it before a turn to slow back down.</dd>
+			</dl>
 
-		<h2>Quando aparecem as paredes?</h2>
-		<p>
-			A cobra fica mais rápida conforme cresce. A cada 100 pontos, uma nova parede aparece e as anteriores continuam no mapa.
-			Como a pontuação sobe de sete em sete, a primeira parede em L surge aos <strong>105 pontos</strong>,
-			depois de 15 comidas. A partir de <strong>504 pontos</strong>, as novas paredes têm formato de zigue-zague.
-		</p>
-		<p>Para sair de um canto, faça duas curvas de 90 graus. A cobra não pode dar meia-volta de uma só vez.</p>
+			<h2>When do walls appear?</h2>
+			<p>
+				The snake gets faster as it grows. A new wall appears every 100 points, and the earlier walls stay on the board.
+				Since each bite is worth seven points, the first L-shaped wall appears at <strong>105 points</strong>,
+				after 15 bites. Starting at <strong>504 points</strong>, new walls follow a zigzag pattern.
+			</p>
+			<p>To get out of a corner, make two 90-degree turns. The snake can’t reverse direction in one move.</p>
 
-		<h2>Escolha sua skin</h2>
-		<p>Escolha uma das miniaturas para trocar as cores da cobra. No celular, toque no tabuleiro para pausar e ver as skins durante a partida. Todas têm a mesma velocidade.</p>
+			<h2>Choose a skin</h2>
+			<p>Select a thumbnail to change the snake’s colors. On mobile, tap the board to pause and see the skins during a game. All skins move at the same speed.</p>
+		</>) : (<>
+			<h2 id="guia">Como jogar o jogo da cobrinha</h2>
+			<p>
+				Se você jogava Snake nos celulares da Nokia, já conhece o desafio.
+				Guie a cobra até o quadrado vermelho e deixe espaço para a cauda passar.
+				Cada comida vale <strong>7 pontos</strong> e acrescenta uma casa ao corpo.
+				A partida termina se a cabeça atingir a borda, uma parede ou o próprio corpo.
+			</p>
+
+			<h2>Controles e aceleração</h2>
+			<dl>
+				<dt>Computador</dt>
+				<dd>Pressione <kbd>Enter</kbd> para jogar. Use as setas ou <kbd>WASD</kbd> para virar e a barra de espaço para pausar ou continuar.</dd>
+				<dt>Celular</dt>
+				<dd>Toque no tabuleiro para iniciar e deslize na direção desejada. Outro toque pausa ou retoma a partida.</dd>
+				<dt>Velocidade 2×</dt>
+				<dd>Segure a seta ou a letra da direção atual para acelerar. Solte antes da curva para voltar à velocidade normal.</dd>
+			</dl>
+
+			<h2>Quando aparecem as paredes?</h2>
+			<p>
+				A cobra fica mais rápida conforme cresce. A cada 100 pontos, uma nova parede aparece e as anteriores continuam no mapa.
+				Como a pontuação sobe de sete em sete, a primeira parede em L surge aos <strong>105 pontos</strong>,
+				depois de 15 comidas. A partir de <strong>504 pontos</strong>, as novas paredes têm formato de zigue-zague.
+			</p>
+			<p>Para sair de um canto, faça duas curvas de 90 graus. A cobra não pode dar meia-volta de uma só vez.</p>
+
+			<h2>Escolha sua skin</h2>
+			<p>Escolha uma das miniaturas para trocar as cores da cobra. No celular, toque no tabuleiro para pausar e ver as skins durante a partida. Todas têm a mesma velocidade.</p>
+		</>)}
 		<ul>
 			{skins.map(({ nome, cores }) => (
 				<li>
 					<span aria-hidden="true">{cores.map(cor => <i style={{ backgroundColor: cor }}></i>)}</span>
-					{nome}
+					{nome[lang]}
 				</li>
 			))}
 		</ul>
 
-		<h2>Perguntas frequentes</h2>
-		<details>
-			<summary>Posso jogar Snake online grátis sem baixar nada?</summary>
-			<p>Sim. O jogo roda direto no navegador do celular ou do computador, sem instalação nem cadastro.</p>
-		</details>
-		<details>
-			<summary>Onde ficam salvos meu recorde e minha skin?</summary>
-			<p>O jogo guarda os dois neste navegador, se o armazenamento local estiver disponível. Limpar os dados do site apaga essas preferências.</p>
-		</details>
-		<details>
-			<summary>Como começo uma nova partida?</summary>
-			<p>Depois do fim de jogo, toque no tabuleiro ou aperte Enter. A pontuação volta a zero e as paredes desaparecem. O recorde fica guardado.</p>
-		</details>
-		<a href="#inicio">↑ Voltar ao jogo</a>
+		{ingles ? (<>
+			<h2>Frequently asked questions</h2>
+			<details>
+				<summary>Can I play Snake online for free without downloading anything?</summary>
+				<p>Yes. Play right in your phone or computer browser. No download or account required.</p>
+			</details>
+			<details>
+				<summary>Where are my high score and skin saved?</summary>
+				<p>Your browser saves both if local storage is available. Clearing site data removes your high score and preferences.</p>
+			</details>
+			<details>
+				<summary>How do I start a new game?</summary>
+				<p>After the game ends, tap the board or press Enter. Your score resets to zero and the walls disappear. You keep your high score.</p>
+			</details>
+			<a href="#inicio">↑ Back to the game</a>
+		</>) : (<>
+			<h2>Perguntas frequentes</h2>
+			<details>
+				<summary>Posso jogar Snake online grátis sem baixar nada?</summary>
+				<p>Sim. O jogo roda direto no navegador do celular ou do computador, sem instalação nem cadastro.</p>
+			</details>
+			<details>
+				<summary>Onde ficam salvos meu recorde e minha skin?</summary>
+				<p>O jogo guarda os dois neste navegador, se o armazenamento local estiver disponível. Limpar os dados do site apaga essas preferências.</p>
+			</details>
+			<details>
+				<summary>Como começo uma nova partida?</summary>
+				<p>Depois do fim de jogo, toque no tabuleiro ou aperte Enter. A pontuação volta a zero e as paredes desaparecem. O recorde fica guardado.</p>
+			</details>
+			<a href="#inicio">↑ Voltar ao jogo</a>
+		</>)}
 	</div>
 </article>
 
